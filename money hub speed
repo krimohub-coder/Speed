@@ -1,0 +1,110 @@
+local Players = game:GetService("Players")
+
+local DEFAULT_SPEED = 16
+local MAX_SPEED = 200
+
+Players.PlayerAdded:Connect(function(player)
+
+	local speedEnabled = false
+	local chosenSpeed = 25
+
+	local function setupCharacter(character)
+		local humanoid = character:WaitForChild("Humanoid")
+		humanoid.WalkSpeed = DEFAULT_SPEED
+	end
+
+	if player.Character then
+		setupCharacter(player.Character)
+	end
+	
+	player.CharacterAdded:Connect(setupCharacter)
+
+	-- GUI erstellen
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MoneyHubSpeed"
+	gui.ResetOnSpawn = false
+	
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(0,160,0,110)
+	frame.Position = UDim2.new(1,-180,0.3,0)
+	frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.Parent = gui
+	
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0,12)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1,0,0,30)
+	title.BackgroundTransparency = 1
+	title.Text = "Money Hub Speed"
+	title.TextColor3 = Color3.new(1,1,1)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 16
+	title.Parent = frame
+
+	local box = Instance.new("TextBox")
+	box.Position = UDim2.new(0.1,0,0.4,0)
+	box.Size = UDim2.new(0.8,0,0,30)
+	box.Text = "25"
+	box.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	box.TextColor3 = Color3.new(1,1,1)
+	box.Font = Enum.Font.Gotham
+	box.TextSize = 15
+	box.ClearTextOnFocus = false
+	box.Parent = frame
+	
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0,8)
+
+	local toggle = Instance.new("TextButton")
+	toggle.Size = UDim2.new(0.7,0,0,30)
+	toggle.Position = UDim2.new(0.15,0,0.75,0)
+	toggle.Text = "OFF"
+	toggle.BackgroundColor3 = Color3.fromRGB(150,0,0)
+	toggle.TextColor3 = Color3.new(1,1,1)
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 15
+	toggle.Parent = frame
+	
+	Instance.new("UICorner", toggle).CornerRadius = UDim.new(0,8)
+
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local function updateSpeed()
+		local character = player.Character
+		if not character then return end
+		
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not humanoid then return end
+		
+		if speedEnabled then
+			local value = tonumber(box.Text)
+			if value and value > 0 and value <= MAX_SPEED then
+				humanoid.WalkSpeed = value
+			end
+		else
+			humanoid.WalkSpeed = DEFAULT_SPEED
+		end
+	end
+
+	toggle.MouseButton1Click:Connect(function()
+		speedEnabled = not speedEnabled
+		
+		if speedEnabled then
+			toggle.Text = "ON"
+			toggle.BackgroundColor3 = Color3.fromRGB(0,170,0)
+		else
+			toggle.Text = "OFF"
+			toggle.BackgroundColor3 = Color3.fromRGB(150,0,0)
+		end
+		
+		updateSpeed()
+	end)
+
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		if speedEnabled then
+			updateSpeed()
+		end
+	end)
+
+end)
